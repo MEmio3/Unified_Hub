@@ -201,7 +201,8 @@ export function chatMixin(App) {
             bodyEl.appendChild(imgTag);
             const dlBtn = document.createElement('button');
             dlBtn.className = 'msg-download-btn';
-            dlBtn.innerHTML = DL_SVG + ' DOWNLOAD';
+            dlBtn.innerHTML = DL_SVG;
+            dlBtn.title = 'Download';
             dlBtn.addEventListener('click', (e) => { e.stopPropagation(); eel.py_open_file(filePath)(); });
             bodyEl.appendChild(dlBtn);
         } else if (msg.startsWith('[VIDEO_PREVIEW]|')) {
@@ -224,7 +225,8 @@ export function chatMixin(App) {
             }
             const dlBtn = document.createElement('button');
             dlBtn.className = 'msg-download-btn';
-            dlBtn.innerHTML = DL_SVG + ' DOWNLOAD';
+            dlBtn.innerHTML = DL_SVG;
+            dlBtn.title = 'Download';
             dlBtn.addEventListener('click', (e) => { e.stopPropagation(); eel.py_open_file(vidPath)(); });
             bodyEl.appendChild(dlBtn);
         } else if (msg.indexOf('Shared a file:') !== -1) {
@@ -233,7 +235,8 @@ export function chatMixin(App) {
             bodyEl.style.color = 'var(--amber)';
             const dlBtn = document.createElement('button');
             dlBtn.className = 'msg-download-btn';
-            dlBtn.innerHTML = DL_SVG + ' DOWNLOAD';
+            dlBtn.innerHTML = DL_SVG;
+            dlBtn.title = 'Download';
             const fnMatch = msg.match(/'(.+)'/);
             if (fnMatch) dlBtn.addEventListener('click', () => eel.py_open_file(fnMatch[1])());
             bodyEl.appendChild(dlBtn);
@@ -516,6 +519,8 @@ export function chatMixin(App) {
                     // Send edit to server
                     if (this._ws && this._ws.readyState === WebSocket.OPEN) {
                         this._wsSend({ type: 'msg_edit', msg_id: msgId, new_msg: newText });
+                    } else {
+                        eel.py_edit_message(msgId, newText)();
                     }
                     // Optimistic local update
                     bubble.innerHTML = escHtml(newText);

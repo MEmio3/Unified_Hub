@@ -552,6 +552,29 @@ def py_send_chat(text: str, msg_id: str = ""):
 
 
 @eel.expose
+def py_edit_message(msg_id: str, new_msg: str):
+    """Edit a chat message by ID — host logs + broadcasts, client forwards."""
+    if not (net and msg_id and new_msg):
+        return
+    if net.is_host:
+        if net.chat_logger:
+            net.chat_logger.edit_message(msg_id, new_msg)
+        _host_broadcast({
+            "type":    "msg_edit",
+            "uid":     config["uid"],
+            "msg_id":  msg_id,
+            "new_msg": new_msg,
+        })
+    else:
+        eel.js_ws_send(json.dumps({
+            "type":    "msg_edit",
+            "uid":     config["uid"],
+            "msg_id":  msg_id,
+            "new_msg": new_msg,
+        }))()
+
+
+@eel.expose
 def py_delete_message(msg_id: str):
     """Delete a chat message by ID — host logs + broadcasts, client forwards."""
     if not (net and msg_id):

@@ -228,6 +228,9 @@ export function wsClientMixin(App) {
                     m.uid, m.nick, m.msg,
                     m.dp || '', m.b64_img || '', m.msg_id || ''
                 );
+                if (m.msg_id && m.reactions && Object.keys(m.reactions).length > 0) {
+                    this._onMsgReact(m.msg_id, m.reactions);
+                }
             });
 
             // Mark chat as ready (flush any messages that arrived during replay)
