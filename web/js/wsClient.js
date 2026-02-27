@@ -222,6 +222,9 @@ export function wsClientMixin(App) {
             this.originalNicks = {};
             this._enterRoom(name, code, false, this._textOnlyMode || false);
 
+            // Mark chat as ready before replaying so reactions find their DOM containers
+            this._setChatReady();
+
             // Replay chat history
             history.forEach(m => {
                 this.onChatReceived(
@@ -232,9 +235,6 @@ export function wsClientMixin(App) {
                     this._onMsgReact(m.msg_id, m.reactions);
                 }
             });
-
-            // Mark chat as ready (flush any messages that arrived during replay)
-            this._setChatReady();
 
             // Save to recent channels
             const ip = this.joinIP ? this.joinIP.value : '';

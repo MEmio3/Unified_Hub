@@ -213,14 +213,14 @@ export function chatMixin(App) {
                 thumb.className = 'msg-image';
                 thumb.src = b64_img;
                 thumb.style.cssText = 'margin-top:6px;cursor:pointer;';
-                thumb.title = 'Click to play';
-                thumb.addEventListener('click', () => this._openLightbox(vidPath, 'video'));
+                thumb.title = 'Click to open video natively';
+                thumb.addEventListener('click', () => { if (typeof eel !== 'undefined') eel.py_open_file(vidPath)(); });
                 bodyEl.appendChild(thumb);
             } else {
                 const playSpan = document.createElement('span');
                 playSpan.style.cssText = 'color:var(--text-muted);font-size:0.7rem;cursor:pointer;';
-                playSpan.textContent = '(Click to play video)';
-                playSpan.addEventListener('click', () => this._openLightbox(vidPath, 'video'));
+                playSpan.textContent = '(Click to open video natively)';
+                playSpan.addEventListener('click', () => { if (typeof eel !== 'undefined') eel.py_open_file(vidPath)(); });
                 bodyEl.appendChild(playSpan);
             }
             const dlBtn = document.createElement('button');
@@ -459,25 +459,13 @@ export function chatMixin(App) {
         const cleanup = () => { overlay.remove(); document.removeEventListener('keydown', onEsc); };
         const onEsc = (e) => { if (e.key === 'Escape') cleanup(); };
         document.addEventListener('keydown', onEsc);
-        overlay.addEventListener('click', (e) => { if (e.target === overlay) cleanup(); });
+        overlay.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'IMG' && !e.target.closest('.lb-download')) cleanup();
+        });
 
-        const closeBtn = document.createElement('button');
-        closeBtn.className = 'lb-close';
-        closeBtn.textContent = '\u2715';
-        closeBtn.addEventListener('click', cleanup);
-        overlay.appendChild(closeBtn);
-
-        if (type === 'video') {
-            const vid = document.createElement('video');
-            vid.src = src;
-            vid.controls = true;
-            vid.autoplay = true;
-            overlay.appendChild(vid);
-        } else {
-            const img = document.createElement('img');
-            img.src = src;
-            overlay.appendChild(img);
-        }
+        const img = document.createElement('img');
+        img.src = src;
+        overlay.appendChild(img);
 
         // Download button inside lightbox
         const dlBtn = document.createElement('button');
@@ -628,7 +616,7 @@ export function chatMixin(App) {
         if (!container) return;
         container.innerHTML = '';
         if (!this._myReactions) this._myReactions = {};
-        if (!this._myReactions[msgId]) this._myReactions[msgId] = new Set();
+        this._myReactions[msgId] = new Set(); // Reset based on server truth
         for (const [emoji, users] of Object.entries(reactions)) {
             if (!users.length) continue;
             const pill = document.createElement('div');
@@ -637,8 +625,6 @@ export function chatMixin(App) {
             if (isOwn) {
                 pill.classList.add('own');
                 this._myReactions[msgId].add(emoji);
-            } else {
-                this._myReactions[msgId].delete(emoji);
             }
             pill.innerHTML = '<span class="emoji">' + emoji + '</span><span class="count">' + users.length + '</span>';
             pill.addEventListener('click', () => this._onReaction(msgId, emoji));

@@ -118,11 +118,11 @@ export function roomsMixin(App) {
                             const wsUrl = (result && typeof result === 'object') ? result.ws_url : null;
                             if (msgEl) { msgEl.innerHTML = `✅ HOSTED USING PORT ${ch.port}`; msgEl.style.color = 'var(--green)'; msgEl.style.fontWeight = 'bold'; }
                             this._enterRoom(ch.name, roomCode, true, false);
+                            this._setChatReady();
                             history.forEach(m => {
                                 this.onChatReceived(m.uid, m.nick, m.msg, m.dp, m.b64_img, m.msg_id || '');
                                 if (m.msg_id && m.reactions && Object.keys(m.reactions).length > 0) this._onMsgReact(m.msg_id, m.reactions);
                             });
-                            this._setChatReady();
                             this._saveCurrentChannel(ch.name, ch.port, ch.password || '', roomCode, 'host', channelUid);
                             // ── Connect browser WebSocket + WebRTC to own server ──
                             if (wsUrl) {
@@ -164,11 +164,11 @@ export function roomsMixin(App) {
                         const wsUrl = (result && typeof result === 'object') ? result.ws_url : null;
                         if (msgEl) { msgEl.innerHTML = `✅ SERVER ACTIVE — TEXT ONLY`; msgEl.style.color = 'var(--green)'; }
                         this._enterRoom(ch.name, roomCode, true, true);
+                        this._setChatReady();
                         history.forEach(m => {
                             this.onChatReceived(m.uid, m.nick, m.msg, m.dp, m.b64_img, m.msg_id || '');
                             if (m.msg_id && m.reactions && Object.keys(m.reactions).length > 0) this._onMsgReact(m.msg_id, m.reactions);
                         });
-                        this._setChatReady();
                         this._saveCurrentChannel(ch.name, ch.port, ch.password || '', roomCode, 'host', channelUid);
                         // ── Connect browser WebSocket (no WebRTC in text-only) ──
                         if (wsUrl) {
@@ -498,6 +498,7 @@ export function roomsMixin(App) {
                 if (roomInfo) {
                     this._enterRoom(roomInfo.name, roomInfo.code, true, false);
                     this.serverBanner.classList.add('hidden');
+                    this._setChatReady();
 
                     // Replay history
                     if (roomInfo.history && roomInfo.history.length) {
@@ -506,7 +507,6 @@ export function roomsMixin(App) {
                             if (m.msg_id && m.reactions && Object.keys(m.reactions).length > 0) this._onMsgReact(m.msg_id, m.reactions);
                         });
                     }
-                    this._setChatReady();
 
                     // Reconnect browser WS + WebRTC to own server
                     if (roomInfo.ws_url) {
@@ -536,6 +536,7 @@ export function roomsMixin(App) {
 
                     this._enterRoom(roomInfo.name, roomInfo.code, true, true);
                     this.serverBanner.classList.add('hidden');
+                    this._setChatReady();
 
                     if (roomInfo.history && roomInfo.history.length) {
                         roomInfo.history.forEach(m => {
@@ -543,7 +544,6 @@ export function roomsMixin(App) {
                             if (m.msg_id && m.reactions && Object.keys(m.reactions).length > 0) this._onMsgReact(m.msg_id, m.reactions);
                         });
                     }
-                    this._setChatReady();
 
                     // Reconnect browser WS only (no WebRTC in text-only)
                     if (roomInfo.ws_url) {
