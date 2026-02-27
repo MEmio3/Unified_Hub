@@ -234,13 +234,13 @@ class NetworkNode:
         if self.chat_logger:
             if ext in ("png", "jpg", "jpeg", "gif", "bmp"):
                 self.chat_logger.add_message(
-                    self.uid, self.nickname, f"[IMAGE_PREVIEW]|{filepath}")
-            elif ext in ("mp4", "mkv", "avi", "mov"):
+                    self.uid, self.nickname, f"[IMAGE_PREVIEW]|{filepath}", msg_id)
+            elif ext in ("mp4", "mkv", "avi", "mov", "webm"):
                 self.chat_logger.add_message(
-                    self.uid, self.nickname, f"[VIDEO_PREVIEW]|{filepath}|")
+                    self.uid, self.nickname, f"[VIDEO_PREVIEW]|{filepath}|", msg_id)
             else:
                 self.chat_logger.add_message(
-                    self.uid, self.nickname, f"📎 Shared a file: '{filename}'")
+                    self.uid, self.nickname, f"📎 Shared a file: '{filename}'", msg_id)
 
         pkt = json.dumps({
             "type": "file", "uid": self.uid, "nick": self.nickname,

@@ -101,6 +101,7 @@ export function fsChatMixin(App) {
         // Wrapper for bubble and reactions
         const content = document.createElement('div');
         content.className = 'msg-content';
+        if (isMine) content.style.alignItems = 'flex-end';
 
         // Bubble
         const bubble = document.createElement('div');
@@ -125,20 +126,13 @@ export function fsChatMixin(App) {
             bubble.appendChild(im);
         } else if (msg.startsWith('[VIDEO_PREVIEW]')) {
             const vidPath = msg.split('|')[1];
-            if (b64_img) {
-                const vid = document.createElement('video');
-                vid.src = b64_img;
-                vid.controls = true;
-                vid.style.cssText = 'max-width:180px;max-height:140px;border-radius:6px;display:block;margin-top:2px;';
-                bubble.appendChild(vid);
-            } else {
-                const playSpan = document.createElement('span');
-                playSpan.style.cssText = 'color:var(--text-muted);font-size:0.65rem;cursor:pointer;display:block;margin-top:2px;';
-                playSpan.textContent = '▶ Play video';
-                playSpan.title = vidPath;
-                playSpan.addEventListener('click', () => { if (typeof eel !== 'undefined') eel.py_open_file(vidPath)(); });
-                bubble.appendChild(playSpan);
-            }
+            const vidSrc = b64_img || vidPath;
+            const vid = document.createElement('video');
+            vid.src = vidSrc;
+            vid.controls = true;
+            vid.preload = 'metadata';
+            vid.style.cssText = 'max-width:180px;max-height:140px;border-radius:6px;display:block;margin-top:2px;';
+            bubble.appendChild(vid);
         } else if (msg.includes('Shared a file:')) {
             const t = document.createElement('span');
             t.style.color = 'var(--amber)';

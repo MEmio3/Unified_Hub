@@ -207,22 +207,15 @@ export function chatMixin(App) {
             bodyEl.appendChild(dlBtn);
         } else if (msg.startsWith('[VIDEO_PREVIEW]|')) {
             const vidPath = msg.split('|')[1];
+            const vidSrc = b64_img || vidPath;
             bodyEl.className = 'msg-bubble';
-            if (b64_img) {
-                const vid = document.createElement('video');
-                vid.className = 'msg-image';
-                vid.src = b64_img;
-                vid.controls = true;
-                vid.style.cssText = 'max-width:260px;max-height:220px;border-radius:var(--radius-md);border:1px solid var(--border);margin-top:6px;display:block;';
-                bodyEl.appendChild(vid);
-            } else {
-                const playSpan = document.createElement('span');
-                playSpan.style.cssText = 'color:var(--text-muted);font-size:0.7rem;cursor:pointer;';
-                playSpan.textContent = '(Video available locally)';
-                playSpan.title = vidPath;
-                playSpan.addEventListener('click', () => { if (typeof eel !== 'undefined') eel.py_open_file(vidPath)(); });
-                bodyEl.appendChild(playSpan);
-            }
+            const vid = document.createElement('video');
+            vid.className = 'msg-image';
+            vid.src = vidSrc;
+            vid.controls = true;
+            vid.preload = 'metadata';
+            vid.style.cssText = 'max-width:260px;max-height:220px;border-radius:var(--radius-md);border:1px solid var(--border);margin-top:6px;display:block;';
+            bodyEl.appendChild(vid);
             const dlBtn = document.createElement('button');
             dlBtn.className = 'msg-download-btn';
             dlBtn.innerHTML = DL_SVG;

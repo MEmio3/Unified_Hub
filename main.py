@@ -597,6 +597,7 @@ def py_delete_message(msg_id: str):
     eel.js_delete_message(msg_id)()
 
 
+
 @eel.expose
 def py_react_message(msg_id: str, emoji: str, action: str = "add"):
     """Add/remove a reaction — host logs + broadcasts, client forwards."""
