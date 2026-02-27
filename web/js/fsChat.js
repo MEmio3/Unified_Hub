@@ -145,6 +145,26 @@ export function fsChatMixin(App) {
             vid.preload = 'metadata';
             vid.style.cssText = 'max-width:180px;max-height:140px;border-radius:6px;display:block;margin-top:2px;';
             bubble.appendChild(vid);
+
+            // Action row for Zoom and Download
+            const actions = document.createElement('div');
+            actions.style.cssText = 'display:flex; gap:8px; margin-top:6px;';
+
+            const zoomBtn = document.createElement('button');
+            zoomBtn.className = 'msg-download-btn';
+            zoomBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+            zoomBtn.title = 'Expand Video';
+            zoomBtn.addEventListener('click', (e) => { e.stopPropagation(); this._openLightbox(vidSrc, 'video'); });
+
+            const dlBtn = document.createElement('button');
+            dlBtn.className = 'msg-download-btn';
+            dlBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+            dlBtn.title = 'Download';
+            dlBtn.addEventListener('click', (e) => { e.stopPropagation(); eel.py_open_file(vidPath)(); });
+
+            actions.appendChild(zoomBtn);
+            actions.appendChild(dlBtn);
+            bubble.appendChild(actions);
         } else if (msg.includes('Shared a file:')) {
             const t = document.createElement('span');
             t.style.color = 'var(--amber)';

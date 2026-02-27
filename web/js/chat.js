@@ -226,12 +226,25 @@ export function chatMixin(App) {
             vid.preload = 'metadata';
             vid.style.cssText = 'max-width:260px;max-height:220px;border-radius:var(--radius-md);border:1px solid var(--border);margin-top:6px;display:block;';
             bodyEl.appendChild(vid);
+
+            const actions = document.createElement('div');
+            actions.style.cssText = 'display:flex; gap:8px; margin-top:6px;';
+
+            const zoomBtn = document.createElement('button');
+            zoomBtn.className = 'msg-download-btn';
+            zoomBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+            zoomBtn.title = 'Expand Video';
+            zoomBtn.addEventListener('click', (e) => { e.stopPropagation(); this._openLightbox(vidSrc, 'video'); });
+
             const dlBtn = document.createElement('button');
             dlBtn.className = 'msg-download-btn';
             dlBtn.innerHTML = DL_SVG;
             dlBtn.title = 'Download';
             dlBtn.addEventListener('click', (e) => { e.stopPropagation(); eel.py_open_file(vidPath)(); });
-            bodyEl.appendChild(dlBtn);
+
+            actions.appendChild(zoomBtn);
+            actions.appendChild(dlBtn);
+            bodyEl.appendChild(actions);
         } else if (msg.indexOf('Shared a file:') !== -1) {
             bodyEl.className = 'msg-bubble';
             bodyEl.innerHTML = msg;
@@ -460,19 +473,32 @@ export function chatMixin(App) {
         if (old) old.remove();
         const overlay = document.createElement('div');
         overlay.className = 'media-lightbox';
-        // ESC to close
+
+        // Z-Index / Fullscreen Fix
+        const fsContainer = document.fullscreenElement || document.body;
+
         const cleanup = () => { overlay.remove(); document.removeEventListener('keydown', onEsc); };
         const onEsc = (e) => { if (e.key === 'Escape') cleanup(); };
         document.addEventListener('keydown', onEsc);
         overlay.addEventListener('click', (e) => {
-            if (e.target.tagName !== 'IMG' && !e.target.closest('.lb-download')) cleanup();
+            if (e.target.tagName !== 'IMG' && e.target.tagName !== 'VIDEO' && !e.target.closest('.lb-download')) cleanup();
         });
 
-        const img = document.createElement('img');
-        img.src = src;
-        overlay.appendChild(img);
+        // Handle both Video and Image types
+        if (type === 'video') {
+            const vid = document.createElement('video');
+            vid.src = src;
+            vid.controls = true;
+            vid.autoplay = true;
+            vid.style.cssText = 'max-width:90vw;max-height:80vh;border-radius:var(--radius-md);border:1px solid var(--border);';
+            overlay.appendChild(vid);
+        } else {
+            const img = document.createElement('img');
+            img.src = src;
+            overlay.appendChild(img);
+        }
 
-        // Download button inside lightbox
+        // Download button
         const dlBtn = document.createElement('button');
         dlBtn.className = 'lb-download';
         dlBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> DOWNLOAD';
@@ -482,7 +508,7 @@ export function chatMixin(App) {
         });
         overlay.appendChild(dlBtn);
 
-        document.body.appendChild(overlay);
+        fsContainer.appendChild(overlay);
     };
 
     /* ───────────────────────────────────────────────────────────────────
