@@ -333,8 +333,9 @@ export function wsClientMixin(App) {
         if (['png', 'jpg', 'jpeg', 'gif', 'bmp'].includes(ext)) {
             chatMsg = `[IMAGE_PREVIEW]|${filename}`;
             b64Img = 'data:image/jpeg;base64,' + b64data;
-        } else if (['mp4', 'mkv', 'avi', 'mov'].includes(ext)) {
+        } else if (['mp4', 'mkv', 'avi', 'mov', 'webm'].includes(ext)) {
             chatMsg = `[VIDEO_PREVIEW]|${filename}|`;
+            if (b64data) b64Img = 'data:video/mp4;base64,' + b64data;
         }
 
         this.onChatReceived(uid, nick, chatMsg, '', b64Img, msgId);

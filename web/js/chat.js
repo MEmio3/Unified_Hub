@@ -209,17 +209,17 @@ export function chatMixin(App) {
             const vidPath = msg.split('|')[1];
             bodyEl.className = 'msg-bubble';
             if (b64_img) {
-                const thumb = document.createElement('img');
-                thumb.className = 'msg-image';
-                thumb.src = b64_img;
-                thumb.style.cssText = 'margin-top:6px;cursor:pointer;';
-                thumb.title = 'Click to open video natively';
-                thumb.addEventListener('click', () => { if (typeof eel !== 'undefined') eel.py_open_file(vidPath)(); });
-                bodyEl.appendChild(thumb);
+                const vid = document.createElement('video');
+                vid.className = 'msg-image';
+                vid.src = b64_img;
+                vid.controls = true;
+                vid.style.cssText = 'max-width:260px;max-height:220px;border-radius:var(--radius-md);border:1px solid var(--border);margin-top:6px;display:block;';
+                bodyEl.appendChild(vid);
             } else {
                 const playSpan = document.createElement('span');
                 playSpan.style.cssText = 'color:var(--text-muted);font-size:0.7rem;cursor:pointer;';
-                playSpan.textContent = '(Click to open video natively)';
+                playSpan.textContent = '(Video available locally)';
+                playSpan.title = vidPath;
                 playSpan.addEventListener('click', () => { if (typeof eel !== 'undefined') eel.py_open_file(vidPath)(); });
                 bodyEl.appendChild(playSpan);
             }
@@ -313,7 +313,7 @@ export function chatMixin(App) {
         }
 
         // Mirror to fullscreen chat panel
-        this._fsChatAppend(nick, msg, isMine, dp, b64_img);
+        this._fsChatAppend(uid, nick, msg, isMine, dp, b64_img, msg_id);
     };
 
     App.prototype.onSystemMessage = function (msg, isHTML = false) {
@@ -336,11 +336,13 @@ export function chatMixin(App) {
 
     // ─── MESSAGE DELETION ───────────────────────────────────────────────────────
     App.prototype.onMessageDeleted = function (msg_id) {
-        const el = this.chatMessages && this.chatMessages.querySelector(`[data-msg-id="${msg_id}"]`);
-        if (el) {
-            el.classList.add('deleting');
-            setTimeout(() => el.remove(), 220);
-        }
+        const els = document.querySelectorAll(`[data-msg-id="${msg_id}"]`);
+        els.forEach(el => {
+            if (el.classList.contains('msg-group')) {
+                el.classList.add('deleting');
+                setTimeout(() => el.remove(), 220);
+            }
+        });
     };
 
     App.prototype._bindChatEvents = function () {
@@ -500,7 +502,10 @@ export function chatMixin(App) {
         bubble.appendChild(input);
         input.focus();
         input.select();
+        let finished = false;
         const finish = (save) => {
+            if (finished) return;
+            finished = true;
             if (save) {
                 const newText = input.value.trim();
                 if (newText && newText !== oldText) {
@@ -510,17 +515,8 @@ export function chatMixin(App) {
                     } else {
                         eel.py_edit_message(msgId, newText)();
                     }
-                    // Optimistic local update
-                    bubble.innerHTML = escHtml(newText);
-                    group.dataset.msgText = newText;
-                    // Add (edited) tag
-                    if (!bubble.querySelector('.edited-tag')) {
-                        const tag = document.createElement('span');
-                        tag.className = 'edited-tag';
-                        tag.style.cssText = 'font-size:0.55rem;color:var(--text-muted);margin-left:6px;font-style:italic;';
-                        tag.textContent = '(edited)';
-                        bubble.appendChild(tag);
-                    }
+                    // Optimistic local update natively via the unified handler
+                    this._onMsgEdited(msgId, newText);
                 } else {
                     bubble.innerHTML = originalHtml;
                 }
@@ -536,19 +532,24 @@ export function chatMixin(App) {
     };
 
     App.prototype._onMsgEdited = function (msgId, newText) {
-        const group = this.chatMessages.querySelector('.msg-group[data-msg-id="' + msgId + '"]');
-        if (!group) return;
-        const bubble = group.querySelector('.msg-bubble');
-        if (!bubble) return;
-        bubble.innerHTML = escHtml(newText);
-        group.dataset.msgText = newText;
-        if (!bubble.querySelector('.edited-tag')) {
-            const tag = document.createElement('span');
-            tag.className = 'edited-tag';
-            tag.style.cssText = 'font-size:0.55rem;color:var(--text-muted);margin-left:6px;font-style:italic;';
-            tag.textContent = '(edited)';
-            bubble.appendChild(tag);
-        }
+        const groups = document.querySelectorAll(`.msg-group[data-msg-id="${msgId}"]`);
+        if (!groups || groups.length === 0) return;
+
+        groups.forEach(group => {
+            const bubble = group.querySelector('.msg-bubble');
+            if (!bubble) return;
+
+            bubble.innerHTML = escHtml(newText);
+            group.dataset.msgText = newText;
+
+            if (!bubble.querySelector('.edited-tag')) {
+                const tag = document.createElement('span');
+                tag.className = 'edited-tag';
+                tag.style.cssText = 'font-size:0.55rem;color:var(--text-muted);margin-left:6px;font-style:italic;';
+                tag.textContent = '(edited)';
+                bubble.appendChild(tag);
+            }
+        });
     };
 
     /* ───────────────────────────────────────────────────────────────────
@@ -564,6 +565,9 @@ export function chatMixin(App) {
         else this._myReactions[msgId].delete(emoji);
         if (this._ws && this._ws.readyState === WebSocket.OPEN) {
             this._wsSend({ type: 'msg_react', msg_id: msgId, emoji, action });
+        } else if (typeof eel !== 'undefined') {
+            // Host-only fallback: route reaction through Python → network.py
+            eel.py_react_message(msgId, emoji, action)();
         }
     };
 
@@ -612,25 +616,32 @@ export function chatMixin(App) {
     };
 
     App.prototype._onMsgReact = function (msgId, reactions) {
-        const container = this.chatMessages.querySelector('.msg-reactions[data-msg-id="' + msgId + '"]');
-        if (!container) return;
-        container.innerHTML = '';
-        if (!this._myReactions) this._myReactions = {};
-        this._myReactions[msgId] = new Set(); // Reset based on server truth
-        for (const [emoji, users] of Object.entries(reactions)) {
-            if (!users.length) continue;
-            const pill = document.createElement('div');
-            pill.className = 'reaction-pill';
-            const isOwn = users.some(u => u.uid === this.config.uid);
-            if (isOwn) {
-                pill.classList.add('own');
-                this._myReactions[msgId].add(emoji);
+        // Find ALL matching .msg-group elements (main chat + stream chat)
+        const groups = document.querySelectorAll(`.msg-group[data-msg-id="${msgId}"]`);
+        if (!groups || groups.length === 0) return;
+
+        groups.forEach(group => {
+            let container = group.querySelector('.msg-reactions');
+            if (!container) return;
+            container.innerHTML = '';
+            if (!this._myReactions) this._myReactions = {};
+            this._myReactions[msgId] = new Set(); // Reset based on server truth
+
+            for (const [emoji, users] of Object.entries(reactions)) {
+                if (!users.length) continue;
+                const pill = document.createElement('div');
+                pill.className = 'reaction-pill';
+                const isOwn = users.some(u => u.uid === this.config.uid);
+                if (isOwn) {
+                    pill.classList.add('own');
+                    this._myReactions[msgId].add(emoji);
+                }
+                pill.innerHTML = '<span class="emoji">' + emoji + '</span><span class="count">' + users.length + '</span>';
+                pill.addEventListener('click', () => this._onReaction(msgId, emoji));
+                pill.title = users.map(u => u.nick).join(', ');
+                container.appendChild(pill);
             }
-            pill.innerHTML = '<span class="emoji">' + emoji + '</span><span class="count">' + users.length + '</span>';
-            pill.addEventListener('click', () => this._onReaction(msgId, emoji));
-            pill.title = users.map(u => u.nick).join(', ');
-            container.appendChild(pill);
-        }
+        });
     };
 
     App.prototype._openSeenModal = function (msgId, viewers) {

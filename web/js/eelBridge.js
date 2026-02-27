@@ -99,6 +99,11 @@ function js_status_updated(uid, status) {
     if (window._app) window._app.onStatusUpdated(uid, status);
 }
 
+eel.expose(js_on_react);
+function js_on_react(msg_id, reactions) {
+    if (window._app) window._app._onMsgReact(msg_id, reactions);
+}
+
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    NEW 5 — added for the WebSocket + WebRTC architecture
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */

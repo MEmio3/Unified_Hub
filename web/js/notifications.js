@@ -4,6 +4,8 @@
 
 'use strict';
 
+import { playTone } from './utils.js';
+
 export function notificationsMixin(App) {
 
     App.prototype._initNotifications = function () {
@@ -18,6 +20,10 @@ export function notificationsMixin(App) {
 
     App.prototype._notifyNewMessage = function (nick, msg) {
         if (this._notificationsMuted) return;
+
+        // Play audio ping regardless of window focus (unless DND)
+        if (this._myStatus !== 'dnd') playTone('message');
+
         if (this._windowFocused) return;   // only notify when window is actually hidden
         if (this._myStatus === 'dnd') return;
         if ('Notification' in window && Notification.permission === 'granted') {

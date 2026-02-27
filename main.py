@@ -547,7 +547,7 @@ def py_send_chat(text: str, msg_id: str = ""):
         msg_id = f"{config['uid'][:8]}_{int(time.time()*1000)}"
     if net.is_host:
         # net.send_text() handles logging + broadcast to all clients
-        net.send_text(text)
+        net.send_text(text, msg_id)
     # Do NOT call bridge.on_chat_received() — the browser already rendered it
 
 
@@ -595,6 +595,49 @@ def py_delete_message(msg_id: str):
         }))()
     # Remove locally immediately
     eel.js_delete_message(msg_id)()
+
+
+@eel.expose
+def py_react_message(msg_id: str, emoji: str, action: str = "add"):
+    """Add/remove a reaction — host logs + broadcasts, client forwards."""
+    if not (net and msg_id and emoji):
+        return
+    if net.is_host:
+        if net.chat_logger:
+            if action == "add":
+                net.chat_logger.add_reaction(msg_id, config["uid"], emoji)
+            else:
+                net.chat_logger.remove_reaction(msg_id, config["uid"], emoji)
+        # Build resolved reactions for broadcast
+        reactions = {}
+        if net.chat_logger:
+            m = net.chat_logger.get_message(msg_id)
+            if m:
+                raw = m.get("reactions", {})
+                for em, uids in raw.items():
+                    reactions[em] = []
+                    for ruid in uids:
+                        peer = net.connected_peers.get(ruid, {})
+                        reactions[em].append({
+                            "uid": ruid,
+                            "nick": peer.get("nick", "?"),
+                            "dp": net.dp_cache.get(ruid, ""),
+                        })
+        _host_broadcast({
+            "type": "msg_react",
+            "msg_id": msg_id,
+            "reactions": reactions,
+        })
+        # Also update locally
+        eel.js_on_react(msg_id, reactions)()
+    else:
+        eel.js_ws_send(json.dumps({
+            "type": "msg_react",
+            "uid": config["uid"],
+            "msg_id": msg_id,
+            "emoji": emoji,
+            "action": action,
+        }))()
 
 
 # ── status ────────────────────────────────────────────────────────────────────

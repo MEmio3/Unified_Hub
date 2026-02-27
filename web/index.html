@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/room.css" />
   <link rel="stylesheet" href="css/userlist.css" />
   <link rel="stylesheet" href="css/chat.css" />
+  <link rel="stylesheet" href="css/features.css" />
   <link rel="stylesheet" href="css/admin.css" />
   <link rel="stylesheet" href="css/modals.css" />
   <link rel="stylesheet" href="css/video.css" />
@@ -282,13 +283,17 @@
         </button>
         <button class="media-btn" id="deafenBtn" title="Toggle Deafen">
           <svg class="icon-deaf" viewBox="0 0 24 24" fill="none">
-            <path d="M3 10a9 9 0 0118 0v4a4 4 0 01-4 4H13M3 10v4a4 4 0 004 4v1a2 2 0 004 0v-1" stroke="currentColor"
-              stroke-width="1.8" stroke-linecap="round" />
+            <path d="M4 14v-3a8 8 0 1116 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <rect x="3" y="14" width="4" height="6" rx="2" stroke="currentColor" stroke-width="1.8" />
+            <rect x="17" y="14" width="4" height="6" rx="2" stroke="currentColor" stroke-width="1.8" />
           </svg>
           <svg class="icon-deaf-off hidden" viewBox="0 0 24 24" fill="none">
-            <line x1="2" y1="2" x2="22" y2="22" stroke="var(--red)" stroke-width="2" />
-            <path d="M3 10a9 9 0 0118 0v4a4 4 0 01-4 4H13M3 10v4a4 4 0 004 4v1a2 2 0 004 0v-1" stroke="var(--red)"
-              stroke-width="1.8" stroke-linecap="round" />
+            <line x1="2" y1="2" x2="22" y2="22" stroke="var(--red)" stroke-width="2" stroke-linecap="round" />
+            <path d="M4 14v-3a8 8 0 1116 0v3" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <rect x="3" y="14" width="4" height="6" rx="2" stroke="var(--red)" stroke-width="1.8" />
+            <rect x="17" y="14" width="4" height="6" rx="2" stroke="var(--red)" stroke-width="1.8" />
           </svg>
         </button>
         <button class="media-btn" id="liveBtn" title="Toggle Screen Share">

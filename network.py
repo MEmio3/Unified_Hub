@@ -162,9 +162,10 @@ class NetworkNode:
 
     # ── chat / user-list helpers called by main.py ───────────────────────────
 
-    def send_text(self, text: str) -> str:
+    def send_text(self, text: str, msg_id: str = "") -> str:
         """Host sends a chat message.  Returns msg_id."""
-        msg_id = f"{self.uid[:8]}_{int(time.time()*1000)}"
+        if not msg_id:
+            msg_id = f"{self.uid[:8]}_{int(time.time()*1000)}"
         if self.chat_logger:
             self.chat_logger.add_message(self.uid, self.nickname, text, msg_id)
         pkt = json.dumps({
@@ -261,15 +262,34 @@ class NetworkNode:
         if not _WS_OK:
             print("[Network] Cannot start – websockets not installed.")
             return
-        self._server = await websockets.serve(
-            self._handle_connection,
-            "0.0.0.0",
-            self.host_port,
-            max_size=15 * 1024 * 1024,   # 15 MB max frame
-            ping_interval=20,
-            ping_timeout=60,
-        )
-        print(f"[Network] WebSocket SFU server listening on 0.0.0.0:{self.host_port}")
+        try:
+            self._server = await websockets.serve(
+                self._handle_connection,
+                "0.0.0.0",
+                self.host_port,
+                max_size=15 * 1024 * 1024,   # 15 MB max frame
+                ping_interval=20,
+                ping_timeout=60,
+                reuse_address=True,
+            )
+            print(f"[Network] WebSocket SFU server listening on 0.0.0.0:{self.host_port}")
+        except OSError as e:
+            print(f"[Network] Port {self.host_port} already in use: {e}")
+            print("[Network] Retrying in 2 seconds...")
+            await asyncio.sleep(2)
+            try:
+                self._server = await websockets.serve(
+                    self._handle_connection,
+                    "0.0.0.0",
+                    self.host_port,
+                    max_size=15 * 1024 * 1024,
+                    ping_interval=20,
+                    ping_timeout=60,
+                    reuse_address=True,
+                )
+                print(f"[Network] WebSocket SFU server listening on 0.0.0.0:{self.host_port}")
+            except OSError as e2:
+                print(f"[Network] FATAL: Cannot bind port {self.host_port}: {e2}")
 
     async def _do_shutdown(self):
         """Gracefully close all connections then stop the server."""
@@ -442,12 +462,32 @@ class NetworkNode:
                             "nick": peer.get("nick", "?"),
                             "dp": self.dp_cache.get(ruid, ""),
                         })
+                # Build b64_img for image/video history entries
+                b64_img = ""
+                raw_msg = m.get("msg", "")
+                if raw_msg.startswith("[IMAGE_PREVIEW]|"):
+                    fpath = raw_msg.split("|", 1)[1]
+                    if os.path.isfile(fpath):
+                        try:
+                            with open(fpath, "rb") as fh:
+                                b64_img = "data:image/jpeg;base64," + base64.b64encode(fh.read()).decode()
+                        except Exception:
+                            pass
+                elif raw_msg.startswith("[VIDEO_PREVIEW]|"):
+                    fpath = raw_msg.split("|")[1]
+                    if os.path.isfile(fpath):
+                        try:
+                            with open(fpath, "rb") as fh:
+                                b64_img = "data:video/mp4;base64," + base64.b64encode(fh.read()).decode()
+                        except Exception:
+                            pass
                 history.append({
                     "uid":       m["uid"],
                     "nick":      m["nick"],
                     "msg":       m["msg"],
                     "msg_id":    m.get("msg_id", ""),
                     "reactions": resolved_react,
+                    "b64_img":   b64_img,
                 })
 
         # ── send ACCEPTED + room info + history ──────────────────────────

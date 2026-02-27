@@ -53,11 +53,39 @@ export function fsChatMixin(App) {
     };
 
     // Mirror a chat message into the fullscreen chat panel
-    App.prototype._fsChatAppend = function (nick, msg, isMine, dp, b64_img) {
+    App.prototype._fsChatAppend = function (uid, nick, msg, isMine, dp, b64_img, msg_id) {
         const msgs = document.getElementById('fsChatMessages');
         if (!msgs) return;
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:flex-end;gap:6px;margin-bottom:3px;' + (isMine ? 'flex-direction:row-reverse;' : '');
+        row.className = 'msg-group' + (isMine ? ' own' : '');
+        row.style.cssText = 'gap:6px;margin-bottom:3px;';
+
+        // Add attributes for context menu and reactions
+        if (msg_id) row.dataset.msgId = msg_id;
+        row.dataset.msgUid = uid;
+        row.dataset.msgText = msg;
+
+        // Right-click context menu (mirrored from chat.js)
+        row.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            const menu = document.getElementById('msgContextMenu');
+            if (!menu) return;
+            this._contextMsgId = row.dataset.msgId || null;
+            this._contextMsgText = row.dataset.msgText || '';
+            this._contextMsgUid = uid;
+
+            const delItem = document.getElementById('ctx-msg-delete');
+            if (delItem) delItem.style.display = ((uid === this.config.uid || this.currentRoomIsHost) && msg_id) ? '' : 'none';
+
+            const editItem = document.getElementById('ctx-msg-edit');
+            const isTextMsg = !msg.startsWith('[IMAGE_PREVIEW]') && !msg.startsWith('[VIDEO_PREVIEW]') && msg.indexOf('Shared a file:') === -1;
+            if (editItem) editItem.style.display = (uid === this.config.uid && msg_id && isTextMsg) ? '' : 'none';
+
+            menu.classList.remove('hidden');
+            const vw = window.innerWidth, vh = window.innerHeight;
+            menu.style.left = (e.clientX + 160 > vw ? e.clientX - 160 : e.clientX) + 'px';
+            menu.style.top = (e.clientY + 120 > vh ? e.clientY - 120 : e.clientY) + 'px';
+        });
 
         // Avatar
         const av = document.createElement('div');
@@ -70,31 +98,46 @@ export function fsChatMixin(App) {
         }
         row.appendChild(av);
 
+        // Wrapper for bubble and reactions
+        const content = document.createElement('div');
+        content.className = 'msg-content';
+
         // Bubble
         const bubble = document.createElement('div');
-        bubble.style.cssText = 'max-width:200px;padding:5px 9px;border-radius:10px;font-size:0.72rem;line-height:1.45;word-break:break-word;' +
-            (isMine ? 'background:rgba(0,200,83,0.18);color:var(--green);border-bottom-right-radius:3px;'
-                : 'background:rgba(255,255,255,0.07);color:var(--text-primary);border-bottom-left-radius:3px;');
+        bubble.className = 'msg-bubble';
+        bubble.style.cssText = 'max-width:200px;font-size:0.72rem;line-height:1.45;word-break:break-word;' +
+            (isMine ? 'border-bottom-right-radius:3px;'
+                : 'border-bottom-left-radius:3px;');
         const ns = document.createElement('span');
         ns.style.cssText = 'display:block;font-family:var(--font-display);font-size:0.46rem;letter-spacing:0.08em;margin-bottom:3px;opacity:0.55;';
         ns.textContent = nick;
         bubble.appendChild(ns);
 
-        if (b64_img && (msg.startsWith('[IMAGE_PREVIEW]') || msg.startsWith('[VIDEO_PREVIEW]'))) {
+        if (msg.startsWith('[IMAGE_PREVIEW]')) {
+            const filePath = msg.split('|')[1];
+            const imgSrc = b64_img || filePath;
             const im = document.createElement('img');
-            im.src = b64_img;
+            im.src = imgSrc;
+            im.className = 'msg-image';
             im.style.cssText = 'max-width:180px;border-radius:6px;display:block;margin-top:2px;cursor:pointer;';
-            if (msg.startsWith('[IMAGE_PREVIEW]')) {
-                im.title = 'Click to enlarge';
-                im.addEventListener('click', () => { const w = window.open(); if (w) w.document.write('<img src="' + b64_img + '" style="max-width:100%;"/>'); });
-                bubble.appendChild(im);
+            im.title = 'Click to enlarge';
+            im.addEventListener('click', () => { this._openLightbox(imgSrc, 'image'); });
+            bubble.appendChild(im);
+        } else if (msg.startsWith('[VIDEO_PREVIEW]')) {
+            const vidPath = msg.split('|')[1];
+            if (b64_img) {
+                const vid = document.createElement('video');
+                vid.src = b64_img;
+                vid.controls = true;
+                vid.style.cssText = 'max-width:180px;max-height:140px;border-radius:6px;display:block;margin-top:2px;';
+                bubble.appendChild(vid);
             } else {
-                im.style.opacity = '0.85';
-                const vl = document.createElement('span');
-                vl.style.cssText = 'display:block;font-size:0.6rem;margin-top:2px;opacity:0.7;';
-                vl.textContent = 'Video';
-                bubble.appendChild(im);
-                bubble.appendChild(vl);
+                const playSpan = document.createElement('span');
+                playSpan.style.cssText = 'color:var(--text-muted);font-size:0.65rem;cursor:pointer;display:block;margin-top:2px;';
+                playSpan.textContent = '▶ Play video';
+                playSpan.title = vidPath;
+                playSpan.addEventListener('click', () => { if (typeof eel !== 'undefined') eel.py_open_file(vidPath)(); });
+                bubble.appendChild(playSpan);
             }
         } else if (msg.includes('Shared a file:')) {
             const t = document.createElement('span');
@@ -102,11 +145,32 @@ export function fsChatMixin(App) {
             t.textContent = msg;
             bubble.appendChild(t);
         } else {
-            bubble.appendChild(document.createTextNode(
-                msg.startsWith('[IMAGE_PREVIEW]') ? 'Image' :
-                    msg.startsWith('[VIDEO_PREVIEW]') ? 'Video' : msg));
+            bubble.appendChild(document.createTextNode(msg));
         }
-        row.appendChild(bubble);
+        content.appendChild(bubble);
+
+        // Add Action bar (Emoji Picker)
+        const QUICK_EMOJI = ['\ud83d\udc4d', '\u2764\ufe0f', '\ud83d\ude02', '\ud83d\ude2e', '\ud83d\ude22', '\ud83d\udd25'];
+        const reactionBar = document.createElement('div');
+        reactionBar.className = 'reaction-bar';
+        QUICK_EMOJI.forEach(em => {
+            const btn = document.createElement('button');
+            btn.textContent = em;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this._onReaction(msg_id, em);
+            });
+            reactionBar.appendChild(btn);
+        });
+        content.appendChild(reactionBar);
+
+        // Reactions container
+        const reactionsDiv = document.createElement('div');
+        reactionsDiv.className = 'msg-reactions';
+        if (msg_id) reactionsDiv.dataset.msgId = msg_id;
+        content.appendChild(reactionsDiv);
+
+        row.appendChild(content);
         msgs.appendChild(row);
         requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
     };
