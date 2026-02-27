@@ -1,0 +1,86 @@
+/* ═══════════════════════════════════════════════════════
+   ADMIN — Admin panel, admin info rows, ban list
+═══════════════════════════════════════════════════════ */
+
+.admin-panel {
+    width: 200px;
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+}
+
+.admin-panel.hidden {
+    display: none;
+}
+
+.admin-info {
+    margin-bottom: 12px;
+}
+
+.admin-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-key {
+    font-family: var(--font-display);
+    font-size: 0.44rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+}
+
+.admin-val {
+    font-family: monospace;
+    font-size: 0.6rem;
+    color: var(--text-secondary);
+}
+
+.ban-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ban-item {
+    background: rgba(255, 68, 68, 0.06);
+    border: 1px solid rgba(255, 68, 68, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 7px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ban-nick {
+    font-family: var(--font-display);
+    font-size: 0.54rem;
+    color: var(--red);
+    letter-spacing: 0.05em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ban-unban-btn {
+    font-family: var(--font-display);
+    font-size: 0.4rem;
+    letter-spacing: 0.1em;
+    color: var(--green);
+    background: transparent;
+    border: 1px solid var(--green-dim);
+    border-radius: 3px;
+    padding: 2px 6px;
+    cursor: pointer;
+    transition: all var(--transition);
+    flex-shrink: 0;
+}
+
+.ban-unban-btn:hover {
+    border-color: var(--green);
+    background: var(--green-hover);
+}

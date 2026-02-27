@@ -1,0 +1,100 @@
+/* ═══════════════════════════════════════════════════════
+   ELECTRON TITLEBAR
+   30px bar owns the very top. All .screen / .scanlines /
+   .ambient-glow are shifted down 30px — zero collision.
+═══════════════════════════════════════════════════════ */
+
+#ec-bar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    z-index: 2147483647;
+    background: #080a0d;
+    border-bottom: 1px solid rgba(0, 200, 83, 0.15);
+    flex-direction: row;
+    align-items: stretch;
+}
+
+body.is-electron #ec-bar {
+    display: flex;
+}
+
+body.is-electron .screen,
+body.is-electron .scanlines,
+body.is-electron .ambient-glow {
+    top: 30px !important;
+}
+
+#ec-drag-region {
+    flex: 1;
+    -webkit-app-region: drag;
+    cursor: grab;
+}
+
+#ec-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+    -webkit-app-region: no-drag;
+}
+
+.ec-btn {
+    width: 28px;
+    height: 18px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.02);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, box-shadow 0.12s, transform 0.07s;
+    -webkit-app-region: no-drag;
+    outline: none;
+    padding: 0;
+}
+
+.ec-btn:active {
+    transform: scale(0.88);
+}
+
+.ec-btn svg {
+    width: 8px;
+    height: 8px;
+    display: block;
+    pointer-events: none;
+}
+
+.ec-min {
+    color: #ffab00;
+}
+
+.ec-min:hover {
+    background: rgba(255, 171, 0, 0.18);
+    border-color: rgba(255, 171, 0, 0.5);
+    box-shadow: 0 0 7px rgba(255, 171, 0, 0.4);
+}
+
+.ec-max {
+    color: #00c853;
+}
+
+.ec-max:hover {
+    background: rgba(0, 200, 83, 0.18);
+    border-color: rgba(0, 200, 83, 0.5);
+    box-shadow: 0 0 7px rgba(0, 200, 83, 0.4);
+}
+
+.ec-close {
+    color: #ff4444;
+}
+
+.ec-close:hover {
+    background: rgba(255, 68, 68, 0.2);
+    border-color: rgba(255, 68, 68, 0.55);
+    box-shadow: 0 0 7px rgba(255, 68, 68, 0.4);
+}

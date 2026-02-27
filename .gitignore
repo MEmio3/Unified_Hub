@@ -1,0 +1,14 @@
+# Python Cache
+__pycache__/
+
+# Node Dependencies
+node_modules/
+
+# Log Files
+logs/
+
+# Specific Config Files
+hub_config.json
+
+# Resolved Markdown Files
+*.md.resolved

@@ -1,0 +1,98 @@
+/* ═══════════════════════════════════════════════════════
+   USERLIST — User items, avatars, badges, speaking state
+═══════════════════════════════════════════════════════ */
+
+.user-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.user-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background var(--transition);
+    position: relative;
+    overflow: visible;
+}
+
+.user-item:hover {
+    background: var(--green-hover);
+}
+
+.user-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: transparent;
+    transition: background var(--transition);
+}
+
+.user-item.speaking::before {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+}
+
+.user-item.is-host::before {
+    background: var(--amber);
+}
+
+.user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--green-dim);
+    border: 1px solid var(--green-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: var(--green);
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: border-color var(--transition);
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.user-item.speaking .user-avatar {
+    border-color: var(--green);
+    box-shadow: 0 0 8px rgba(0, 200, 83, 0.4);
+}
+
+.user-nick {
+    font-family: var(--font-display);
+    font-size: 0.58rem;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-badge {
+    font-family: var(--font-display);
+    font-size: 0.38rem;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+    background: rgba(255, 171, 0, 0.1);
+    border: 1px solid rgba(255, 171, 0, 0.25);
+    border-radius: 3px;
+    padding: 1px 4px;
+    margin-left: auto;
+    flex-shrink: 0;
+}

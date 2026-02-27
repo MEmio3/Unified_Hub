@@ -1,0 +1,235 @@
+/* ═══════════════════════════════════════════════════════
+   VIDEO — Video section, fullscreen overrides,
+   fullscreen slide-in chat panel
+═══════════════════════════════════════════════════════ */
+
+/* ── VIDEO SECTION ── */
+#videoSection {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    max-height: 48%;
+    min-height: 120px;
+    border-bottom: 1px solid var(--border);
+    background: #000;
+    overflow: hidden;
+}
+
+#videoSection.hidden {
+    display: none !important;
+}
+
+.video-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 14px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.video-watching-label {
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: 0.15em;
+}
+
+.video-frame-wrap {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+}
+
+.video-frame-wrap img {
+    flex: 1;
+    min-width: 0;
+    object-fit: contain;
+    background: #000;
+}
+
+/* Fullscreen overrides */
+#videoSection:fullscreen,
+#videoSection:-webkit-full-screen {
+    max-height: 100% !important;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ══════════════════════════════════════════════════════
+   FULLSCREEN SLIDE-IN CHAT PANEL
+   ══════════════════════════════════════════════════════ */
+.fs-chat-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 300px;
+    display: flex;
+    flex-direction: row;
+    pointer-events: auto;
+    z-index: 100;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:not(:fullscreen) .fs-chat-panel,
+:not(:-webkit-full-screen) .fs-chat-panel {
+    display: none !important;
+}
+
+.fs-chat-panel.collapsed {
+    transform: translateX(300px);
+}
+
+.fs-chat-panel.open {
+    transform: translateX(0);
+}
+
+.fs-chat-toggle {
+    position: absolute;
+    left: -28px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 52px;
+    background: rgba(10, 14, 18, 0.88);
+    border: 1px solid var(--border);
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: color 0.15s, background 0.15s;
+}
+
+.fs-chat-toggle:hover {
+    color: var(--green);
+    background: rgba(0, 200, 83, 0.08);
+}
+
+.fs-chat-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: rgba(10, 14, 18, 0.92);
+    border-left: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+}
+
+.fs-chat-header {
+    font-family: var(--font-display);
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    color: var(--green);
+    padding: 10px 14px 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.fs-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    scroll-behavior: smooth;
+}
+
+/* Compact FS message bubbles */
+.fs-msg {
+    display: flex;
+    gap: 7px;
+    align-items: flex-start;
+    animation: msg-enter 0.18s ease;
+}
+
+.fs-msg.own {
+    flex-direction: row-reverse;
+}
+
+.fs-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--green-dim);
+    border: 1px solid var(--green-dim);
+    color: var(--green);
+    font-family: var(--font-display);
+    font-size: 0.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.fs-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.fs-bubble {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 9px;
+    font-size: 0.75rem;
+    color: var(--text-primary);
+    max-width: 200px;
+    word-break: break-word;
+    line-height: 1.4;
+}
+
+.fs-msg.own .fs-bubble {
+    background: var(--green-dim);
+    border-color: rgba(0, 200, 83, 0.25);
+}
+
+.fs-nick {
+    font-family: var(--font-display);
+    font-size: 0.45rem;
+    color: var(--green);
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+}
+
+.fs-msg.own .fs-nick {
+    text-align: right;
+}
+
+.fs-msg-img {
+    max-width: 160px;
+    border-radius: 6px;
+    margin-top: 4px;
+}
+
+.fs-system {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 0.48rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 2px 0;
+}
+
+.fs-chat-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    background: var(--bg-panel);
+}

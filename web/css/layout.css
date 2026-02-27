@@ -1,0 +1,69 @@
+/* ═══════════════════════════════════════════════════════
+   LAYOUT — Scanlines, ambient glow, screens, scrollbar, hidden utility
+═══════════════════════════════════════════════════════ */
+
+/* ─── SCANLINES OVERLAY ─── */
+.scanlines {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: repeating-linear-gradient(0deg,
+            transparent,
+            transparent 2px,
+            rgba(0, 0, 0, 0.06) 2px,
+            rgba(0, 0, 0, 0.06) 4px);
+}
+
+/* ─── AMBIENT GLOW ─── */
+.ambient-glow {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 60% 40% at 10% 100%, rgba(0, 200, 83, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 35% at 90% 0%, rgba(0, 200, 83, 0.04) 0%, transparent 55%);
+}
+
+/* ─── SCREENS ─── */
+.screen {
+    position: fixed;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.screen.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--green-dim);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--green);
+}
+
+/* ─── HIDDEN UTILITY ─── */
+.hidden {
+    display: none !important;
+}

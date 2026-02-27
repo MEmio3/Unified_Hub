@@ -1,0 +1,164 @@
+/* ═══════════════════════════════════════════════════════
+   PROFILE — Profile edit panel, UID block, stat cards,
+   saved list, toast
+═══════════════════════════════════════════════════════ */
+
+/* ─── PROFILE EDIT ─── */
+.profile-edit-wrap {
+    display: grid;
+    grid-template-columns: 480px 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .profile-edit-wrap {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-edit-avatar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-uid-block {}
+
+.uid-label {
+    font-family: var(--font-display);
+    font-size: 0.45rem;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.uid-val {
+    font-family: monospace;
+    font-size: 0.62rem;
+    color: var(--text-secondary);
+    word-break: break-all;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    max-width: 220px;
+}
+
+/* ─── STAT CARD ─── */
+.stat-card {}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.stat-key {
+    font-family: var(--font-display);
+    font-size: 0.52rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+}
+
+.stat-val {
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* ─── SAVED LIST ─── */
+.full-card {
+    height: 100%;
+}
+
+.saved-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.saved-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all var(--transition);
+}
+
+.saved-item:hover {
+    border-color: var(--border-hover);
+}
+
+.saved-item-body {
+    flex: 1;
+    overflow: hidden;
+}
+
+.saved-item-name {
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    color: var(--text-primary);
+    letter-spacing: 0.1em;
+}
+
+.saved-item-meta {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    margin-top: 3px;
+}
+
+.saved-item-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* ─── TOAST ─── */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--bg-elevated);
+    border: 1px solid var(--green);
+    border-radius: var(--radius-md);
+    padding: 12px 24px;
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--green);
+    box-shadow: 0 0 24px rgba(0, 200, 83, 0.2);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    z-index: 10000;
+    white-space: nowrap;
+}
+
+.toast.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.toast.error {
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 0 24px rgba(255, 68, 68, 0.2);
+}

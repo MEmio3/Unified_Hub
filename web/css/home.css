@@ -1,0 +1,374 @@
+/* ═══════════════════════════════════════════════════════
+   HOME — Home screen body, panels, panel grid,
+   action cards, info cards, channel cards, recent list
+═══════════════════════════════════════════════════════ */
+
+#screen-home {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-void);
+}
+
+/* ─── HOME BODY ─── */
+.home-body {
+    flex: 1;
+    overflow: hidden;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.panel {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    overflow-y: auto;
+    animation: fade-in 0.25s ease;
+}
+
+.panel.active {
+    display: flex;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ─── PANEL GRID ─── */
+.panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 300px;
+    gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 1100px) {
+    .panel-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .panel-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ─── ACTION CARDS ─── */
+.action-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.action-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: rgba(0, 200, 83, 0.06);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.action-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.action-title {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+}
+
+.action-desc {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+/* ─── INFO CARD ─── */
+.info-card {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ─── RECENT LIST ─── */
+.recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.empty-hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 12px;
+}
+
+/* ─── CHANNEL CARDS ─── */
+.ch-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: default;
+    transition: border-color var(--transition), background var(--transition);
+}
+
+.ch-card:hover {
+    border-color: rgba(0, 200, 83, 0.35);
+    background: rgba(0, 200, 83, 0.03);
+}
+
+.ch-card-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ch-card-top .recent-item-info {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.ch-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    justify-content: flex-end;
+}
+
+.ch-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(0, 200, 83, 0.2);
+    margin: 0 2px;
+    flex-shrink: 0;
+}
+
+.recent-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+}
+
+.recent-item:hover {
+    border-color: var(--green);
+    background: var(--green-hover);
+}
+
+.recent-item-info {
+    flex: 1;
+    overflow: hidden;
+}
+
+.recent-item-name {
+    font-family: var(--font-display);
+    font-size: 0.62rem;
+    color: var(--text-primary);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.recent-item-meta {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.recent-item-btn {
+    font-family: var(--font-display);
+    font-size: 0.45rem;
+    letter-spacing: 0.15em;
+    color: var(--green);
+    background: transparent;
+    border: 1px solid var(--green-dim);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: all var(--transition);
+    flex-shrink: 0;
+}
+
+.recent-item-btn:hover {
+    border-color: var(--green);
+    background: var(--green-hover);
+}
+
+/* ─── CHANNEL ICON BUTTONS ─── */
+.ch-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+    padding: 0 5px;
+}
+
+.ch-icon-btn svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.ch-btn-label {
+    font-family: var(--font-display);
+    font-size: 0.38rem;
+    letter-spacing: 0.12em;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.ch-launch-btn {
+    border-color: rgba(0, 200, 83, 0.45);
+    color: var(--green);
+    background: rgba(0, 200, 83, 0.06);
+}
+
+.ch-launch-btn:hover {
+    background: rgba(0, 200, 83, 0.15);
+    border-color: var(--green);
+    transform: scale(1.04);
+}
+
+.ch-launch-btn.launching {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.ch-launch-btn.running {
+    border-color: var(--green);
+    background: rgba(0, 200, 83, 0.18);
+    color: var(--green);
+    box-shadow: 0 0 6px rgba(0, 200, 83, 0.28);
+}
+
+.ch-voice-btn {
+    border-color: rgba(255, 150, 50, 0.4);
+    color: #ff9940;
+}
+
+.ch-voice-btn:hover {
+    background: rgba(255, 150, 50, 0.13);
+    border-color: #ff9940;
+    transform: scale(1.08);
+}
+
+.ch-voice-btn:active {
+    transform: scale(0.94);
+}
+
+.ch-text-btn {
+    border-color: rgba(0, 200, 83, 0.35);
+    color: var(--green);
+}
+
+.ch-text-btn:hover {
+    background: rgba(0, 200, 83, 0.12);
+    border-color: var(--green);
+    transform: scale(1.08);
+}
+
+.ch-text-btn:active {
+    transform: scale(0.94);
+}
+
+.ch-remove-btn {
+    border-color: rgba(255, 68, 68, 0.2);
+    color: rgba(255, 68, 68, 0.5);
+}
+
+.ch-remove-btn:hover {
+    background: rgba(255, 68, 68, 0.1);
+    border-color: var(--red);
+    color: var(--red);
+    transform: scale(1.08);
+}
+
+.ch-remove-btn:active {
+    transform: scale(0.94);
+}
+
+.ch-launch-btn.running svg circle:first-child {
+    animation: ch-dot-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ch-dot-pulse {
+
+    0%,
+    100% {
+        opacity: 1
+    }
+
+    50% {
+        opacity: 0.3
+    }
+}
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 48px 24px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.empty-state svg {
+    width: 64px;
+    height: 64px;
+}
+
+.empty-state p {
+    font-size: 0.85rem;
+}
+
+.empty-state .sub {
+    font-size: 0.72rem;
+}

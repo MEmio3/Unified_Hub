@@ -1,0 +1,237 @@
+/* ═══════════════════════════════════════════════════════
+   FEATURES — Status dots, channel ping, notifications,
+   message actions/delete, @mentions, text-only,
+   channel join icons
+═══════════════════════════════════════════════════════ */
+
+/* ─── ACTIVE CHANNEL INDICATOR ─── */
+.recent-item {
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.recent-item.channel-active {
+    border-color: var(--green) !important;
+    box-shadow: 0 0 14px rgba(0, 200, 83, 0.25), inset 0 0 0 1px rgba(0, 200, 83, 0.15);
+}
+
+.channel-ping-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+    margin-left: 6px;
+    transition: background 0.3s, box-shadow 0.3s;
+}
+
+.channel-ping-dot.pinging {
+    animation: status-blink 0.8s ease-in-out infinite;
+    background: var(--amber);
+}
+
+.channel-ping-dot.online {
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: status-blink 2.5s ease-in-out infinite;
+}
+
+.channel-ping-dot.offline {
+    background: var(--text-muted);
+    box-shadow: none;
+    animation: none;
+}
+
+/* ─── USER STATUS DOTS (on avatars in sidebar) ─── */
+.user-avatar-wrap {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.user-status-dot {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-panel);
+    z-index: 2;
+}
+
+.user-status-online {
+    background: var(--green);
+    box-shadow: 0 0 5px var(--green);
+}
+
+.user-status-idle {
+    background: var(--amber);
+}
+
+.user-status-dnd {
+    background: var(--red);
+}
+
+.user-status-invisible {
+    background: #444;
+}
+
+/* ─── NOTIFICATION BELL MUTED STATE ─── */
+.media-btn.notif-muted {
+    color: var(--text-muted) !important;
+    border-color: var(--border) !important;
+    opacity: 0.55;
+}
+
+.media-btn#notifBtn {
+    position: relative;
+}
+
+.media-btn#notifBtn.notif-muted::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    width: 2px;
+    height: 22px;
+    background: var(--red);
+    border-radius: 1px;
+}
+
+/* ─── STATUS BUTTON IN TOPBAR ─── */
+#myStatusBtn {
+    font-size: 1rem !important;
+    letter-spacing: 0 !important;
+    font-family: var(--font-body) !important;
+}
+
+#myStatusBtn.status-online {
+    color: var(--green) !important;
+}
+
+#myStatusBtn.status-idle {
+    color: var(--amber) !important;
+}
+
+#myStatusBtn.status-dnd {
+    color: var(--red) !important;
+}
+
+#myStatusBtn.status-invisible {
+    color: #555 !important;
+}
+
+/* ─── MESSAGE DELETE HOVER ─── */
+.msg-group:hover .msg-actions {
+    opacity: 1;
+}
+
+.msg-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    opacity: 0;
+    transition: opacity 0.15s;
+    display: flex;
+    gap: 4px;
+}
+
+.msg-group.own .msg-actions {
+    right: auto;
+    left: 0;
+}
+
+.msg-action-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    width: 24px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.65rem;
+    transition: all var(--transition);
+    padding: 0;
+}
+
+.msg-action-btn:hover {
+    color: var(--red);
+    border-color: var(--red);
+    background: rgba(255, 68, 68, 0.08);
+}
+
+.msg-action-btn.copy:hover {
+    color: var(--green);
+    border-color: var(--green);
+    background: var(--green-hover);
+}
+
+.msg-group.deleting {
+    opacity: 0;
+    transform: scale(0.92);
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+/* ─── @MENTION STYLES ─── */
+.mention-tag {
+    color: var(--green);
+    background: rgba(0, 200, 83, 0.12);
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-weight: 600;
+    cursor: default;
+}
+
+.mention-me {
+    color: #fff;
+    background: rgba(0, 200, 83, 0.35);
+    box-shadow: 0 0 0 1px rgba(0, 200, 83, 0.5);
+}
+
+.mention-highlight {
+    background: rgba(0, 200, 83, 0.08) !important;
+    border-left: 3px solid var(--green) !important;
+    padding-left: 8px !important;
+    border-radius: 0 6px 6px 0 !important;
+}
+
+.mention-option.focused {
+    background: rgba(0, 200, 83, 0.12);
+    color: var(--green);
+}
+
+.mention-option:hover {
+    background: rgba(0, 200, 83, 0.08);
+}
+
+/* ─── TEXT-ONLY MODE STATUS ─── */
+#connectionStatus .connection-label-text-only {
+    color: var(--green);
+    opacity: 0.85;
+}
+
+/* ─── CHANNEL JOIN ICONS ─── */
+.join-voice-btn {
+    border-color: rgba(255, 150, 50, 0.4);
+    color: #ff9632;
+}
+
+.join-voice-btn:hover {
+    background: rgba(255, 150, 50, 0.12);
+    border-color: #ff9632;
+}
+
+.join-text-btn {
+    border-color: rgba(0, 200, 83, 0.35);
+    color: var(--green);
+}
+
+.join-text-btn:hover {
+    background: var(--green-hover);
+}

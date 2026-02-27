@@ -1,0 +1,49 @@
+{
+  "name": "unified-hub",
+  "productName": "Unified Hub",
+  "version": "1.0.0",
+  "description": "Voice & Text Chat Application",
+  "author": "Your Name Here",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.yourname.unifiedhub",
+    "productName": "Unified Hub",
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": ".",
+        "to": ".",
+        "filter": [
+          "main.py",
+          "network.py",
+          "media.py",
+          "config.py",
+          "chat_logger.py",
+          "hub_config.json"
+        ]
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}
