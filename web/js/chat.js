@@ -152,13 +152,23 @@ export function chatMixin(App) {
             this._contextMsgId = group.dataset.msgId || null;
             this._contextMsgText = group.dataset.msgText || '';
             this._contextMsgUid = uid;
+
+            const hasId = this._contextMsgId && this._contextMsgId.trim() !== '';
+
             // Show delete for own messages OR if host
             const delItem = document.getElementById('ctx-msg-delete');
-            if (delItem) delItem.style.display = ((uid === this.config.uid || this.currentRoomIsHost) && msg_id) ? '' : 'none';
+            if (delItem) {
+                const canDelete = (uid === this.config.uid || this.currentRoomIsHost);
+                delItem.style.display = (canDelete && hasId) ? 'flex' : 'none';
+            }
+
             // Show edit only for own text messages (not images/files)
             const editItem = document.getElementById('ctx-msg-edit');
             const isTextMsg = !msg.startsWith('[IMAGE_PREVIEW]') && !msg.startsWith('[VIDEO_PREVIEW]') && msg.indexOf('Shared a file:') === -1;
-            if (editItem) editItem.style.display = (uid === this.config.uid && msg_id && isTextMsg) ? '' : 'none';
+            if (editItem) {
+                editItem.style.display = (uid === this.config.uid && hasId && isTextMsg) ? 'flex' : 'none';
+            }
+
             menu.classList.remove('hidden');
             const vw = window.innerWidth, vh = window.innerHeight;
             menu.style.left = (e.clientX + 160 > vw ? e.clientX - 160 : e.clientX) + 'px';
@@ -480,48 +490,66 @@ export function chatMixin(App) {
        ─────────────────────────────────────────────────────────────────── */
 
     App.prototype._startEditMessage = function (msgId, oldText) {
-        const group = this.chatMessages.querySelector('.msg-group[data-msg-id="' + msgId + '"]');
-        if (!group) return;
-        const bubble = group.querySelector('.msg-bubble');
-        if (!bubble) return;
-        // Replace bubble content with an input
-        const originalHtml = bubble.innerHTML;
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'chat-text-input';
-        input.value = oldText;
-        input.style.cssText = 'width:100%;font-size:0.82rem;padding:6px 10px;';
-        bubble.innerHTML = '';
-        bubble.appendChild(input);
-        input.focus();
-        input.select();
+        // Query BOTH main chat and fsChat messages
+        const groups = document.querySelectorAll('.msg-group[data-msg-id="' + msgId + '"]');
+        if (!groups || groups.length === 0) return;
+
+        // We will track state across all bubbles edited (Main + fsChat)
         let finished = false;
-        const finish = (save) => {
-            if (finished) return;
-            finished = true;
-            if (save) {
-                const newText = input.value.trim();
-                if (newText && newText !== oldText) {
-                    // Send edit to server
-                    if (this._ws && this._ws.readyState === WebSocket.OPEN) {
-                        this._wsSend({ type: 'msg_edit', msg_id: msgId, new_msg: newText });
+
+        groups.forEach(group => {
+            const bubble = group.querySelector('.msg-bubble');
+            if (!bubble) return;
+
+            // Replace bubble content with an input
+            const originalHtml = bubble.innerHTML;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'chat-text-input';
+            input.value = oldText;
+            input.style.cssText = 'width:100%;font-size:0.82rem;padding:6px 10px;';
+            bubble.innerHTML = '';
+            bubble.appendChild(input);
+            input.focus();
+            input.select();
+
+            const finish = (save) => {
+                if (finished) return;
+                finished = true;
+
+                if (save) {
+                    const newText = input.value.trim();
+                    if (newText && newText !== oldText) {
+                        // Send edit to server (only once total, not per-bubble)
+                        if (this._ws && this._ws.readyState === WebSocket.OPEN) {
+                            this._wsSend({ type: 'msg_edit', msg_id: msgId, new_msg: newText });
+                        } else {
+                            eel.py_edit_message(msgId, newText)();
+                        }
+                        // Optimistic local update natively via the unified handler
+                        this._onMsgEdited(msgId, newText);
                     } else {
-                        eel.py_edit_message(msgId, newText)();
+                        // Revert all modified bubbles
+                        groups.forEach(g => {
+                            const b = g.querySelector('.msg-bubble');
+                            if (b) b.innerHTML = originalHtml;
+                        });
                     }
-                    // Optimistic local update natively via the unified handler
-                    this._onMsgEdited(msgId, newText);
                 } else {
-                    bubble.innerHTML = originalHtml;
+                    // Revert all modified bubbles
+                    groups.forEach(g => {
+                        const b = g.querySelector('.msg-bubble');
+                        if (b) b.innerHTML = originalHtml;
+                    });
                 }
-            } else {
-                bubble.innerHTML = originalHtml;
-            }
-        };
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') { e.preventDefault(); finish(true); }
-            if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+            };
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+                if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+            });
+            input.addEventListener('blur', () => { setTimeout(() => finish(false), 100); });
         });
-        input.addEventListener('blur', () => finish(false));
     };
 
     App.prototype._onMsgEdited = function (msgId, newText) {

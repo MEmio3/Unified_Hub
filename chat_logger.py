@@ -19,6 +19,20 @@ class ChatLogger:
             try:
                 with open(self.filepath, 'r') as f:
                     self.history = json.load(f)
+                
+                # Auto-patch older messages that have empty msg_id
+                needs_save = False
+                import time
+                import random
+                import string
+                for m in self.history:
+                    if not m.get("msg_id"):
+                        rand_str = ''.join(random.choices(string.ascii_lowercase + string.digits, k=5))
+                        m["msg_id"] = f"patched_{int(time.time()*1000)}_{rand_str}"
+                        needs_save = True
+                
+                if needs_save:
+                    self.save()
             except:
                 pass
 

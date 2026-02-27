@@ -75,13 +75,23 @@ export function fsChatMixin(App) {
             this._contextMsgUid = uid;
 
             const delItem = document.getElementById('ctx-msg-delete');
-            if (delItem) delItem.style.display = ((uid === this.config.uid || this.currentRoomIsHost) && msg_id) ? '' : 'none';
+            const hasId = row.dataset.msgId && row.dataset.msgId.trim() !== '';
+            if (delItem) {
+                const canDelete = (uid === this.config.uid || this.currentRoomIsHost);
+                delItem.style.display = (canDelete && hasId) ? 'flex' : 'none';
+            }
 
             const editItem = document.getElementById('ctx-msg-edit');
             const isTextMsg = !msg.startsWith('[IMAGE_PREVIEW]') && !msg.startsWith('[VIDEO_PREVIEW]') && msg.indexOf('Shared a file:') === -1;
-            if (editItem) editItem.style.display = (uid === this.config.uid && msg_id && isTextMsg) ? '' : 'none';
+            if (editItem) {
+                editItem.style.display = (uid === this.config.uid && hasId && isTextMsg) ? 'flex' : 'none';
+            }
 
             menu.classList.remove('hidden');
+            // Z-Index fix for Fullscreen Live Chat - move menu to body and force high z-index
+            document.body.appendChild(menu);
+            menu.style.zIndex = '99999';
+
             const vw = window.innerWidth, vh = window.innerHeight;
             menu.style.left = (e.clientX + 160 > vw ? e.clientX - 160 : e.clientX) + 'px';
             menu.style.top = (e.clientY + 120 > vh ? e.clientY - 120 : e.clientY) + 'px';
